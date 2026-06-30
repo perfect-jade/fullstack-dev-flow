@@ -1,0 +1,109 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: ${project_name}
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/${project_name}?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: 0
+    timeout: 5000ms
+    lettuce:
+      pool:
+        max-active: 20
+        max-idle: 10
+        min-idle: 5
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 100MB
+
+# MyBatis-Plus
+mybatis-plus:
+  mapper-locations: classpath:/mapper/**/*.xml
+  type-aliases-package: com.example.${project_name}.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      id-type: auto
+
+# 等保三级安全配置
+security:
+  jwt:
+    # JWT密钥，生产环境必须更换
+    secret: ${JWT_SECRET:your-256-bit-secret-key-must-be-changed-in-production}
+    # Token有效期：30分钟（等保要求）
+    expiration: 1800000
+    # Refresh Token有效期：7天
+    refresh-expiration: 604800000
+
+  # 登录失败锁定配置（等保要求）
+  login:
+    max-fail-attempts: 5
+    lock-duration: 30
+
+  # 密码复杂度配置（等保要求）
+  password:
+    min-length: 8
+    max-length: 20
+    require-uppercase: true
+    require-lowercase: true
+    require-digit: true
+    require-special: true
+    # 密码有效期：90天
+    expire-days: 90
+    # 历史密码限制：不能与前5次重复
+    history-count: 5
+
+  # 会话超时配置（等保要求）
+  session:
+    # 无操作超时：15分钟
+    idle-timeout: 900
+    # 最大并发登录数
+    max-concurrent: 3
+
+  # 国密SM4密钥（生产环境从KMS获取）
+  sm4:
+    key: ${SM4_KEY:0123456789abcdef}
+
+  # 审计日志配置
+  audit:
+    # 异步线程池大小
+    thread-pool-size: 10
+    # 批量写入阈值
+    batch-size: 100
+    # 日志保留天数（等保要求≥180天）
+    retain-days: 180
+
+# 日志配置
+logging:
+  level:
+    com.example.${project_name}: INFO
+    org.springframework.security: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+  file:
+    name: logs/${project_name}.log
